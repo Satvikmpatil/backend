@@ -1,0 +1,186 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;padding:0;background:#fff}
+  svg{display:block}
+  text{font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif;fill:#1f2328}
+  .title{font-size:62px;font-weight:200;letter-spacing:7px}
+  .sub{font-size:24px;font-weight:400;fill:#57606a;letter-spacing:1px}
+  .lbl{font-size:27px;font-weight:500;text-anchor:middle}
+  .small{font-size:19px;font-weight:400;fill:#57606a;text-anchor:middle}
+  .badge{font-size:22px;font-weight:600}
+  .flow{font-size:19px;font-weight:500;fill:#57606a}
+  .box{fill:none;stroke:#111;stroke-width:12}
+  .box2{fill:none;stroke:#111;stroke-width:8}
+  .box3{fill:none;stroke:#111;stroke-width:5;stroke-dasharray:0}
+  .arr{stroke:#2b3340;stroke-width:7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .arrS{stroke:#2b3340;stroke-width:4.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .dash{stroke-dasharray:12 10}
+  .w{fill:#fff}
+  .ws{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+</style></head>
+<body>
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="h" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+      <path d="M1,1 L8,5 L1,9" fill="none" stroke="#2b3340" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <linearGradient id="gOrange" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#C8511B"/><stop offset="1" stop-color="#FF9900"/></linearGradient>
+    <linearGradient id="gRed" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#BD0816"/><stop offset="1" stop-color="#FF5252"/></linearGradient>
+    <linearGradient id="gDB" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2E27AD"/><stop offset="1" stop-color="#527FFF"/></linearGradient>
+    <linearGradient id="gRedis" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#A41E11"/><stop offset="1" stop-color="#E8453A"/></linearGradient>
+    <linearGradient id="gK8s" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1F4FB8"/><stop offset="1" stop-color="#4A86F0"/></linearGradient>
+  </defs>
+
+  <!-- Title -->
+  <text class="title" x="960" y="78" text-anchor="middle">BANK · AWS ARCHITECTURE</text>
+  <text class="sub" x="960" y="118" text-anchor="middle">Go · gRPC + REST · PostgreSQL · Redis · Kubernetes on AWS EKS</text>
+
+  <!-- AWS cloud box -->
+  <rect class="box" x="330" y="185" width="1290" height="865" rx="70"/>
+  <g transform="translate(360,145)">
+    <path d="M30,78 C2,78 0,40 26,34 C24,8 58,-4 76,14 C88,-12 134,-10 142,22 C172,18 186,52 166,70 C164,76 160,78 152,78 Z" fill="#fff" stroke="#FF9900" stroke-width="9" stroke-linejoin="round"/>
+    <text x="88" y="60" text-anchor="middle" style="font-size:30px;font-weight:700;fill:#232F3E">AWS</text>
+  </g>
+  <text class="badge" x="562" y="216" style="fill:#57606a;font-weight:500">ap-south-1</text>
+
+  <!-- VPC box -->
+  <rect class="box2" x="600" y="255" width="990" height="645" rx="50"/>
+  <g transform="translate(620,223)">
+    <path d="M22,58 C2,58 0,30 20,26 C18,6 44,-2 58,12 C66,-8 104,-6 108,18 C130,16 140,40 126,54 C124,57 120,58 114,58 Z" fill="#ED7100"/>
+    <text x="66" y="47" text-anchor="middle" style="font-size:24px;font-weight:700;fill:#fff">VPC</text>
+  </g>
+
+  <!-- EKS cluster box -->
+  <rect class="box3" x="640" y="315" width="650" height="560" rx="36"/>
+  <g transform="translate(662,291)">
+    <rect width="150" height="46" rx="23" fill="url(#gOrange)"/>
+    <g transform="translate(23,23)">
+      <polygon points="0,-14 11,-9 14,3 6,13 -6,13 -14,3 -11,-9" fill="none" stroke="#fff" stroke-width="3"/>
+      <circle r="3.5" fill="#fff"/>
+    </g>
+    <text x="90" y="31" text-anchor="middle" style="font-size:21px;font-weight:700;fill:#fff">EKS</text>
+  </g>
+
+  <!-- User -->
+  <g transform="translate(160,470)">
+    <circle r="88" fill="#F2C12E"/>
+    <clipPath id="uc"><circle r="88"/></clipPath>
+    <g clip-path="url(#uc)">
+      <path d="M-62,95 C-60,40 -32,22 0,22 C32,22 60,40 62,95 Z" fill="#F6A06A"/>
+      <circle cy="-18" r="34" fill="#F6A06A"/>
+      <path d="M-36,-14 C-40,-56 -10,-66 8,-60 C34,-56 42,-30 36,-8 C30,-30 14,-38 -6,-36 C-20,-34 -30,-28 -36,-14 Z" fill="#3D2A62"/>
+    </g>
+  </g>
+  <text class="lbl" x="160" y="600">Users</text>
+  <text class="small" x="160" y="630">web · mobile · gRPC</text>
+
+  <!-- Network Load Balancer -->
+  <g transform="translate(470,470)">
+    <circle r="72" fill="#8C4FFF"/>
+    <rect x="-20" y="-42" width="40" height="24" rx="3" class="w"/>
+    <path d="M0,-18 V-4 M-34,-4 H34 M-34,-4 V10 M0,-4 V10 M34,-4 V10" class="ws" style="stroke-width:4"/>
+    <rect x="-46" y="10" width="24" height="24" rx="3" class="w"/>
+    <rect x="-12" y="10" width="24" height="24" rx="3" class="w"/>
+    <rect x="22" y="10" width="24" height="24" rx="3" class="w"/>
+  </g>
+  <text class="lbl" x="470" y="582">Network</text>
+  <text class="lbl" x="470" y="614">Load Balancer</text>
+  <text class="small" x="470" y="644">public endpoint · TCP</text>
+
+  <!-- NGINX Ingress -->
+  <g transform="translate(745,470)">
+    <polygon points="0,-70 61,-35 61,35 0,70 -61,35 -61,-35" fill="#009639"/>
+    <path d="M-34,0 H-6 M-6,0 L22,-24 M-6,0 L22,24" class="ws" style="stroke-width:7"/>
+    <path d="M12,-34 L24,-24 L10,-14 M12,34 L24,24 L10,14" class="ws" style="stroke-width:6"/>
+  </g>
+  <text class="lbl" x="745" y="582">NGINX</text>
+  <text class="lbl" x="745" y="614">Ingress</text>
+  <text class="small" x="745" y="644">REST · gRPC · TLS</text>
+
+  <!-- API pods -->
+  <g transform="translate(975,470)">
+    <rect x="-70" y="-70" width="140" height="140" rx="14" fill="url(#gOrange)"/>
+    <rect x="-30" y="-44" width="62" height="62" rx="6" fill="none" stroke="#fff" stroke-width="5"/>
+    <rect x="-44" y="-26" width="62" height="62" rx="6" fill="url(#gOrange)" stroke="#fff" stroke-width="5"/>
+    <path d="M-33,-6 H8 M-33,8 H8 M-33,22 H-4" class="ws" style="stroke-width:4"/>
+    <g transform="translate(46,-46)"><circle r="20" fill="#fff"/><text y="8" text-anchor="middle" style="font-size:21px;font-weight:700;fill:#C8511B">×2</text></g>
+  </g>
+  <text class="lbl" x="975" y="582">Bank API</text>
+  <text class="small" x="975" y="612">REST :8080 · gRPC :9090</text>
+  <text class="small" x="975" y="638">+ background worker</text>
+
+  <!-- Redis -->
+  <g transform="translate(1180,740)">
+    <rect x="-55" y="-55" width="110" height="110" rx="12" fill="url(#gRedis)"/>
+    <path d="M-34,-18 L0,-32 L34,-18 L0,-4 Z" class="w"/>
+    <path d="M-34,0 L0,14 L34,0" class="ws" style="stroke-width:6"/>
+    <path d="M-34,16 L0,30 L34,16" class="ws" style="stroke-width:6"/>
+  </g>
+  <text class="lbl" x="1180" y="826" style="font-size:24px">Redis</text>
+  <text class="small" x="1180" y="852">task queue · rate limits</text>
+
+  <!-- RDS -->
+  <g transform="translate(1440,470)">
+    <rect x="-70" y="-70" width="140" height="140" rx="14" fill="url(#gDB)"/>
+    <ellipse cx="0" cy="-30" rx="38" ry="13" fill="none" stroke="#fff" stroke-width="5"/>
+    <path d="M-38,-30 V30 A38,13 0 0 0 38,30 V-30" fill="none" stroke="#fff" stroke-width="5"/>
+    <path d="M-38,0 A38,13 0 0 0 38,0" fill="none" stroke="#fff" stroke-width="5"/>
+  </g>
+  <text class="lbl" x="1440" y="582">Amazon RDS</text>
+  <text class="lbl" x="1440" y="614">PostgreSQL</text>
+  <text class="small" x="1440" y="644">auto migrations</text>
+
+  <!-- ECR -->
+  <g transform="translate(745,968)">
+    <rect x="-46" y="-46" width="92" height="92" rx="10" fill="url(#gOrange)"/>
+    <path d="M0,-28 L26,-14 V14 L0,28 L-26,14 V-14 Z M-26,-14 L0,0 L26,-14 M0,0 V28" fill="none" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"/>
+  </g>
+  <text class="lbl" x="812" y="962" style="font-size:24px;text-anchor:start">Amazon ECR</text>
+  <text class="small" x="812" y="989" style="text-anchor:start">Docker images</text>
+
+  <!-- Secrets Manager -->
+  <g transform="translate(1180,968)">
+    <rect x="-46" y="-46" width="92" height="92" rx="10" fill="url(#gRed)"/>
+    <circle cx="-10" cy="-6" r="15" fill="none" stroke="#fff" stroke-width="5"/>
+    <path d="M1,5 L26,28 M16,19 L22,13 M21,24 L27,18" class="ws" style="stroke-width:5"/>
+  </g>
+  <text class="lbl" x="1247" y="962" style="font-size:24px;text-anchor:start">Secrets Manager</text>
+  <text class="small" x="1247" y="989" style="text-anchor:start">app config → K8s Secret</text>
+
+  <!-- GitHub Actions -->
+  <g transform="translate(160,940)">
+    <circle r="58" fill="#24292F"/>
+    <circle r="30" fill="none" stroke="#fff" stroke-width="5"/>
+    <path d="M-8,-14 L16,0 L-8,14 Z" class="w"/>
+  </g>
+  <text class="lbl" x="160" y="1032" style="font-size:24px">GitHub Actions</text>
+
+  <!-- Gmail -->
+  <g transform="translate(1770,215)">
+    <circle r="56" fill="#fff" stroke="#E6E8EB" stroke-width="4"/>
+    <rect x="-32" y="-22" width="64" height="44" rx="5" fill="#fff" stroke="#EA4335" stroke-width="5"/>
+    <path d="M-30,-18 L0,6 L30,-18" fill="none" stroke="#EA4335" stroke-width="5" stroke-linejoin="round"/>
+  </g>
+  <text class="lbl" x="1770" y="304" style="font-size:24px">Gmail SMTP</text>
+  <text class="small" x="1770" y="330">verification emails</text>
+
+  <!-- Arrows: request path -->
+  <line class="arr" x1="262" y1="470" x2="382" y2="470" marker-start="url(#h)" marker-end="url(#h)"/>
+  <line class="arr" x1="558" y1="470" x2="666" y2="470" marker-start="url(#h)" marker-end="url(#h)"/>
+  <line class="arr" x1="823" y1="470" x2="887" y2="470" marker-start="url(#h)" marker-end="url(#h)"/>
+  <!-- API <-> RDS -->
+  <line class="arr" x1="1062" y1="440" x2="1352" y2="440" marker-start="url(#h)" marker-end="url(#h)"/>
+  <text class="flow" x="1207" y="424" text-anchor="middle">SQL</text>
+  <!-- API <-> Redis -->
+  <path class="arrS" d="M1060,510 H1150 Q1180,510 1180,540 V672" marker-start="url(#h)" marker-end="url(#h)"/>
+  <!-- ECR -> cluster, Secrets Manager -> cluster -->
+  <path class="arrS dash" d="M745,914 V884" marker-end="url(#h)"/>
+  <path class="arrS dash" d="M1180,914 V884" marker-end="url(#h)"/>
+  <!-- GitHub -> ECR -->
+  <path class="arrS" d="M226,940 H690" marker-end="url(#h)"/>
+  <text class="flow" x="352" y="922">test → build → push → deploy</text>
+  <!-- worker -> Gmail -->
+  <path class="arrS dash" d="M975,392 V220 H1700" marker-end="url(#h)"/>
+</svg>
+</body></html>

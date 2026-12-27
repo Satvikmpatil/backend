@@ -1,0 +1,212 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;padding:0;background:#fff}
+  svg{display:block}
+  text{font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif;fill:#1f2328}
+  .title{font-size:62px;font-weight:200;letter-spacing:7px}
+  .sub{font-size:24px;font-weight:400;fill:#57606a;letter-spacing:1px}
+  .lbl{font-size:26px;font-weight:500;text-anchor:middle}
+  .small{font-size:19px;font-weight:400;fill:#57606a;text-anchor:middle}
+  .hd{font-size:23px;font-weight:600;fill:#fff}
+  .it{font-size:20px;font-weight:400;fill:#24292f}
+  .itb{font-size:20px;font-weight:600;fill:#24292f}
+  .flow{font-size:18px;font-weight:500;fill:#57606a}
+  .chip{font-size:20px;font-weight:500;fill:#24292f;text-anchor:middle}
+  .box{fill:none;stroke:#111;stroke-width:12}
+  .card{fill:#fff;stroke-width:3.5}
+  .arr{stroke:#2b3340;stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .arrS{stroke:#2b3340;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .dash{stroke-dasharray:10 9}
+  .w{fill:#fff}
+  .ws{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+</style></head>
+<body>
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="h" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
+      <path d="M1,1 L8,5 L1,9" fill="none" stroke="#2b3340" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <linearGradient id="gDB" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2E27AD"/><stop offset="1" stop-color="#527FFF"/></linearGradient>
+    <linearGradient id="gRedis" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#A41E11"/><stop offset="1" stop-color="#E8453A"/></linearGradient>
+  </defs>
+
+  <text class="title" x="960" y="78" text-anchor="middle">BANK · BACKEND ARCHITECTURE</text>
+  <text class="sub" x="960" y="118" text-anchor="middle">One Go service · one set of handlers served over REST and gRPC</text>
+
+  <!-- Go service box -->
+  <rect class="box" x="330" y="185" width="1150" height="865" rx="60"/>
+  <g transform="translate(362,160)">
+    <rect width="290" height="50" rx="25" fill="#00ADD8"/>
+    <text x="145" y="34" text-anchor="middle" style="font-size:24px;font-weight:700;fill:#fff">Go service · main.go</text>
+  </g>
+
+  <!-- ===== Clients ===== -->
+  <g transform="translate(160,430)">
+    <circle r="72" fill="#F2C12E"/>
+    <rect x="-40" y="-30" width="80" height="60" rx="7" fill="#fff"/>
+    <rect x="-40" y="-30" width="80" height="15" rx="7" fill="#3D2A62"/>
+    <rect x="-40" y="-20" width="80" height="5" fill="#3D2A62"/>
+    <path d="M-26,0 H26 M-26,12 H10" stroke="#3D2A62" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <text class="lbl" x="160" y="538">REST clients</text>
+  <text class="small" x="160" y="566">web · mobile</text>
+
+  <g transform="translate(160,725)">
+    <circle r="72" fill="#244c5a"/>
+    <rect x="-40" y="-30" width="80" height="60" rx="7" fill="#fff"/>
+    <path d="M-26,-12 L-12,0 L-26,12 M-4,14 H20" fill="none" stroke="#244c5a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text class="lbl" x="160" y="833">gRPC clients</text>
+  <text class="small" x="160" y="861">grpcurl · Evans · apps</text>
+
+  <!-- ===== Column 1: entry points ===== -->
+  <g transform="translate(375,290)">
+    <rect class="card" width="250" height="275" rx="16" stroke="#8C4FFF"/>
+    <path d="M0,16 A16,16 0 0 1 16,0 H234 A16,16 0 0 1 250,16 V48 H0 Z" fill="#8C4FFF"/>
+    <text class="hd" x="18" y="33">HTTP :8080</text>
+    <text class="it" x="20" y="84">HTTP logger</text>
+    <text class="it" x="20" y="116">CORS</text>
+    <text class="itb" x="20" y="148">gRPC-Gateway</text>
+    <text class="it" x="20" y="180">Swagger UI</text>
+    <text class="it" x="20" y="212">/verify_email page</text>
+    <text class="it" x="20" y="244" style="fill:#57606a;font-size:18px">timeouts · CORS allow-list</text>
+  </g>
+  <g transform="translate(375,640)">
+    <rect class="card" width="250" height="170" rx="16" stroke="#244c5a"/>
+    <path d="M0,16 A16,16 0 0 1 16,0 H234 A16,16 0 0 1 250,16 V48 H0 Z" fill="#244c5a"/>
+    <text class="hd" x="18" y="33">gRPC :9090</text>
+    <text class="it" x="20" y="84">gRPC logger</text>
+    <text class="it" x="20" y="116">interceptor</text>
+    <text class="it" x="20" y="148">server reflection</text>
+  </g>
+
+  <!-- ===== Column 2: gapi handlers ===== -->
+  <g transform="translate(700,250)">
+    <rect class="card" width="330" height="600" rx="16" stroke="#ED7100"/>
+    <path d="M0,16 A16,16 0 0 1 16,0 H314 A16,16 0 0 1 330,16 V48 H0 Z" fill="#ED7100"/>
+    <text class="hd" x="18" y="33">gapi · handlers</text>
+    <text class="itb" x="20" y="86">CreateUser</text>
+    <text class="itb" x="20" y="120">LoginUser</text>
+    <text class="itb" x="20" y="154">UpdateUser</text>
+    <text class="itb" x="20" y="188">RenewAccessToken</text>
+    <text class="itb" x="20" y="222">LogoutUser</text>
+    <text class="itb" x="20" y="256">VerifyEmail</text>
+    <text class="itb" x="20" y="290">ResendVerifyEmail</text>
+    <line x1="20" y1="316" x2="310" y2="316" stroke="#e1e4e8" stroke-width="2"/>
+    <g transform="translate(20,336)">
+      <rect width="290" height="44" rx="10" fill="#FFF4E5"/>
+      <text class="it" x="14" y="29">PASETO tokens + roles</text>
+    </g>
+    <g transform="translate(20,390)">
+      <rect width="290" height="44" rx="10" fill="#FFF4E5"/>
+      <text class="it" x="14" y="29">Input validation</text>
+    </g>
+    <g transform="translate(20,444)">
+      <rect width="290" height="44" rx="10" fill="#FFF4E5"/>
+      <text class="it" x="14" y="29">Sessions · logout</text>
+    </g>
+    <g transform="translate(20,498)">
+      <rect width="290" height="44" rx="10" fill="#FFF4E5"/>
+      <text class="it" x="14" y="29">Errors → gRPC status codes</text>
+    </g>
+    <text class="it" x="20" y="576" style="fill:#57606a;font-size:18px">bcrypt · lowercase emails · no leaks</text>
+  </g>
+
+  <!-- ===== Column 3: internals ===== -->
+  <g transform="translate(1100,250)">
+    <rect class="card" width="340" height="175" rx="16" stroke="#2E27AD"/>
+    <path d="M0,16 A16,16 0 0 1 16,0 H324 A16,16 0 0 1 340,16 V48 H0 Z" fill="#2E27AD"/>
+    <text class="hd" x="18" y="33">db.Store · sqlc + pgx</text>
+    <text class="it" x="20" y="84">CreateUserTx</text>
+    <text class="it" x="20" y="116">VerifyEmailTx</text>
+    <text class="it" x="20" y="148">Sessions · login / logout</text>
+  </g>
+  <g transform="translate(1100,450)">
+    <rect class="card" width="340" height="110" rx="16" stroke="#DD344C"/>
+    <path d="M0,16 A16,16 0 0 1 16,0 H324 A16,16 0 0 1 340,16 V48 H0 Z" fill="#DD344C"/>
+    <text class="hd" x="18" y="33">Rate limiter</text>
+    <text class="it" x="20" y="86">logins 5 / 15 min · resend 3 / h</text>
+  </g>
+  <g transform="translate(1100,585)">
+    <rect class="card" width="340" height="110" rx="16" stroke="#E7157B"/>
+    <path d="M0,16 A16,16 0 0 1 16,0 H324 A16,16 0 0 1 340,16 V48 H0 Z" fill="#E7157B"/>
+    <text class="hd" x="18" y="33">Task distributor · Asynq</text>
+    <text class="it" x="20" y="86">enqueue (in DB tx on sign-up)</text>
+  </g>
+  <g transform="translate(1100,720)">
+    <rect class="card" width="340" height="140" rx="16" stroke="#7AA116"/>
+    <path d="M0,16 A16,16 0 0 1 16,0 H324 A16,16 0 0 1 340,16 V48 H0 Z" fill="#7AA116"/>
+    <text class="hd" x="18" y="33">Task processor · worker</text>
+    <text class="it" x="20" y="84">secret code · verify_emails</text>
+    <text class="it" x="20" y="116">send email · 10 retries</text>
+  </g>
+
+  <!-- ===== Bottom chips ===== -->
+  <g transform="translate(375,905)">
+    <rect width="250" height="96" rx="18" fill="#F3F4F6"/>
+    <text class="chip" x="125" y="42">Config validated</text>
+    <text class="chip" x="125" y="70" style="font-weight:400;fill:#57606a;font-size:18px">at startup</text>
+  </g>
+  <g transform="translate(655,905)">
+    <rect width="250" height="96" rx="18" fill="#F3F4F6"/>
+    <text class="chip" x="125" y="42">DB migrations</text>
+    <text class="chip" x="125" y="70" style="font-weight:400;fill:#57606a;font-size:18px">run on startup</text>
+  </g>
+  <g transform="translate(935,905)">
+    <rect width="250" height="96" rx="18" fill="#F3F4F6"/>
+    <text class="chip" x="125" y="42">Graceful shutdown</text>
+    <text class="chip" x="125" y="70" style="font-weight:400;fill:#57606a;font-size:18px">drain · then close</text>
+  </g>
+  <g transform="translate(1215,905)">
+    <rect width="225" height="96" rx="18" fill="#F3F4F6"/>
+    <text class="chip" x="112" y="42">Unit tests</text>
+    <text class="chip" x="112" y="70" style="font-weight:400;fill:#57606a;font-size:18px">gomock · -race</text>
+  </g>
+
+  <!-- ===== External services ===== -->
+  <g transform="translate(1720,338)">
+    <rect x="-66" y="-66" width="132" height="132" rx="14" fill="url(#gDB)"/>
+    <ellipse cx="0" cy="-28" rx="36" ry="12" fill="none" stroke="#fff" stroke-width="5"/>
+    <path d="M-36,-28 V28 A36,12 0 0 0 36,28 V-28" fill="none" stroke="#fff" stroke-width="5"/>
+    <path d="M-36,0 A36,12 0 0 0 36,0" fill="none" stroke="#fff" stroke-width="5"/>
+  </g>
+  <text class="lbl" x="1720" y="438">PostgreSQL</text>
+  <text class="small" x="1720" y="464">users · sessions · accounts</text>
+
+  <g transform="translate(1720,640)">
+    <rect x="-60" y="-60" width="120" height="120" rx="13" fill="url(#gRedis)"/>
+    <path d="M-36,-20 L0,-34 L36,-20 L0,-6 Z" class="w"/>
+    <path d="M-36,0 L0,14 L36,0" class="ws" style="stroke-width:6"/>
+    <path d="M-36,17 L0,31 L36,17" class="ws" style="stroke-width:6"/>
+  </g>
+  <text class="lbl" x="1720" y="732">Redis</text>
+  <text class="small" x="1720" y="758">queue · rate-limit counters</text>
+
+  <g transform="translate(1720,905)">
+    <circle r="56" fill="#fff" stroke="#E6E8EB" stroke-width="4"/>
+    <rect x="-32" y="-22" width="64" height="44" rx="5" fill="#fff" stroke="#EA4335" stroke-width="5"/>
+    <path d="M-30,-18 L0,6 L30,-18" fill="none" stroke="#EA4335" stroke-width="5" stroke-linejoin="round"/>
+  </g>
+  <text class="lbl" x="1720" y="992">Gmail SMTP</text>
+  <text class="small" x="1720" y="1018">verification link</text>
+
+  <!-- ===== Arrows ===== -->
+  <line class="arr" x1="240" y1="430" x2="362" y2="430" marker-end="url(#h)"/>
+  <line class="arr" x1="240" y1="725" x2="362" y2="725" marker-end="url(#h)"/>
+  <line class="arr" x1="632" y1="430" x2="688" y2="430" marker-end="url(#h)"/>
+  <line class="arr" x1="632" y1="725" x2="688" y2="725" marker-end="url(#h)"/>
+
+  <line class="arrS" x1="1037" y1="338" x2="1090" y2="338" marker-end="url(#h)"/>
+  <line class="arrS" x1="1037" y1="505" x2="1090" y2="505" marker-end="url(#h)"/>
+  <line class="arrS" x1="1037" y1="640" x2="1090" y2="640" marker-end="url(#h)"/>
+
+  <line class="arr" x1="1450" y1="338" x2="1645" y2="338" marker-start="url(#h)" marker-end="url(#h)"/>
+  <text class="flow" x="1565" y="318" text-anchor="middle">SQL · pgx</text>
+
+  <path class="arrS" d="M1450,505 H1560 Q1590,505 1600,560 L1606,600" marker-end="url(#h)"/>
+  <line class="arrS" x1="1450" y1="640" x2="1648" y2="640" marker-end="url(#h)"/>
+  <path class="arrS dash" d="M1652,672 Q1560,690 1452,780" marker-end="url(#h)"/>
+  <path class="arrS dash" d="M1450,830 Q1600,830 1658,885" marker-end="url(#h)"/>
+</svg>
+</body></html>
