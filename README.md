@@ -520,4 +520,4 @@ MIT License
 
 **Satvik Patil**
 - GitHub: [@satvikmpatil](https://github.com/satvikmpatil)
-- Email: 7satvikpatil@gmail.com
+
