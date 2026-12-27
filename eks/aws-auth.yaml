@@ -1,3 +1,9 @@
+# Lets the GitHub Actions IAM user run kubectl against the cluster.
+# WARNING: applying this REPLACES the cluster's existing aws-auth ConfigMap. On an
+# eksctl-created cluster that also holds the worker-node role, so applying it as-is
+# can break the nodes. Prefer the eksctl command in SETUP.md, or merge this mapUsers
+# entry into the existing ConfigMap (kubectl edit -n kube-system cm/aws-auth).
+# Change the account id if yours differs. system:masters is full admin; narrow it later.
 apiVersion: v1
 kind: ConfigMap
 metadata:

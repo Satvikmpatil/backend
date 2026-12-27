@@ -1,3 +1,7 @@
+# REST API (HTTP gateway, port 8080). gRPC has its own ingress: ingress-grpc.yaml.
+# Without a host this serves any hostname that no other ingress claims, so it works
+# straight from the load balancer address. For production, set your domain, then
+# uncomment the host, tls and cert-manager lines (needs eks/issuer.yaml applied).
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

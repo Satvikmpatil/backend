@@ -1,0 +1,10 @@
+.git
+.github
+.vscode
+simplebank
+bank
+*.md
+# secrets are passed at runtime (env vars / mounted file), never built into the image
+app.env
+*.env
+!app.env.example

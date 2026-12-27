@@ -13,7 +13,7 @@ stopdb:
 	docker stop postgres
 
 createdb:
-	docker exec -it postgres createdb --username=root --owner=root simple_bank
+	docker exec postgres createdb --username=root --owner=root simple_bank
 
 dropdb:
 	docker exec -it postgres dropdb simple_bank
@@ -30,23 +30,27 @@ migratedown:
 migratedown1:
 	migrate -path db/migration -database "$(DB_URL)" -verbose down 1
 
+new_migrateup:
+	migrate create -ext sql -dir db/migration -seq $(name)
+
 sqlc:
 	sqlc generate
 
 test:
-	go test -v ./...
+	go test -v -cover -short ./...
 
 server:
 	go run main.go
 
 mock:
 	mockgen -destination db/mock/store.go -package mockdb github.com/satvikmpatil/simplebank/db/sqlc Store
+	mockgen -destination worker/mock/distributor.go -package mockwk github.com/satvikmpatil/simplebank/worker TaskDistributor
 
 docker-build:
 	docker build -t simplebank:latest .
 
 docker-run:
-	docker run --name simplebank --network bank-network -p 8080:8080 -e GIN_MODE=release -e DB_SOURCE="postgresql://root:secret@postgres:5432/simple_bank?sslmode=disable" simplebank:latest
+	docker run --name simplebank --network bank-network -p 8080:8080 -p 9090:9090 --env-file app.env -e GIN_MODE=release -e DB_SOURCE="postgresql://root:secret@postgres:5432/simple_bank?sslmode=disable" -e REDIS_ADDRESS="redis:6379" simplebank:latest
 
 docker-rm:
 	docker rm simplebank
@@ -70,4 +74,7 @@ proto:
 evans:
 	evans --host localhost --port 9090 -r repl
 
-.PHONY: network postgres startdb stopdb createdb dropdb migrateup migrateup1 migratedown migratedown1 sqlc test server mock docker-build docker-run docker-rm db_docs db_schema proto evans
+redis:
+	docker run --name redis --network bank-network -p 6379:6379 -d redis:8-alpine
+
+.PHONY: network postgres startdb stopdb createdb dropdb migrateup migrateup1 migratedown migratedown1 new_migrateup sqlc test server mock docker-build docker-run docker-rm db_docs db_schema proto evans redis

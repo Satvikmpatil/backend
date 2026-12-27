@@ -1,0 +1,85 @@
+# Redis for the background task queue (Asynq). Only reachable inside the cluster.
+# Set REDIS_ADDRESS=simple-bank-redis:6379 in the "simple_bank" AWS secret.
+# For production you may prefer a managed Redis (ElastiCache) instead of this.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: simple-bank-redis-data
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simple-bank-redis
+  labels:
+    app: simple-bank-redis
+spec:
+  replicas: 1          # a single instance with its own disk; do not scale this up
+  strategy:
+    type: Recreate     # the volume can only be attached to one pod at a time
+  selector:
+    matchLabels:
+      app: simple-bank-redis
+  template:
+    metadata:
+      labels:
+        app: simple-bank-redis
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+      containers:
+      - name: redis
+        image: redis:8-alpine
+        args: ["redis-server", "--appendonly", "yes"]
+        ports:
+        - containerPort: 6379
+          name: redis
+        readinessProbe:
+          exec:
+            command: ["redis-cli", "ping"]
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          exec:
+            command: ["redis-cli", "ping"]
+          initialDelaySeconds: 15
+          periodSeconds: 20
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 256Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+        volumeMounts:
+        - name: data
+          mountPath: /data
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: simple-bank-redis-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: simple-bank-redis
+spec:
+  selector:
+    app: simple-bank-redis
+  ports:
+    - name: redis
+      protocol: TCP
+      port: 6379
+      targetPort: redis
+  type: ClusterIP

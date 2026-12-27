@@ -14,10 +14,46 @@ spec:
       labels:
         app: simple-bank-api
     spec:
+      # servers drain up to 20s, then running background tasks get up to 15s (see main.go)
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
       containers:
       - name: simple-bank-api
+        # the deploy pipeline replaces this with the commit-tagged image (kubectl set image)
         image: 651706755068.dkr.ecr.ap-south-1.amazonaws.com/simplebank:latest
         imagePullPolicy: Always
+        # all settings (DB_SOURCE, TOKEN_SYMMETRIC_KEY, ...) come from this Secret,
+        # created by deploy.yml from AWS Secrets Manager "simple_bank"
+        envFrom:
+        - secretRef:
+            name: simple-bank-env
         ports:
         - containerPort: 8080
           name: http-server
+        - containerPort: 9090
+          name: grpc-server
+        # Not ready until the server (and its DB migration) is listening; restarted if it stops answering.
+        readinessProbe:
+          tcpSocket:
+            port: http-server
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          tcpSocket:
+            port: http-server
+          initialDelaySeconds: 15
+          periodSeconds: 20
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]

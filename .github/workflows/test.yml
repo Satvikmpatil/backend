@@ -1,10 +1,10 @@
 name: Run unit tests
 
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
+  # pushes to main run these tests from deploy.yml, before anything is deployed
+  workflow_call:
 
 jobs:
   test:
@@ -27,18 +27,23 @@ jobs:
           --health-retries 5
 
     steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.25'
-
-      - name: Check out code
-        uses: actions/checkout@v4
+          go-version-file: go.mod
 
       - name: Install golang-migrate
         run: |
           curl -L https://github.com/golang-migrate/migrate/releases/download/v4.17.0/migrate.linux-amd64.tar.gz | tar xvz
           sudo mv migrate /usr/bin/migrate
+
+      - name: Create app.env for tests
+        run: |
+          cp app.env.example app.env
+          sed -i "s/^TOKEN_SYMMETRIC_KEY=.*/TOKEN_SYMMETRIC_KEY=$(openssl rand -hex 16)/" app.env
 
       - name: Run migrations
         run: make migrateup
