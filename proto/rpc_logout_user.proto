@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package pb;
+
+option go_package = "github.com/satvikmpatil/simplebank/pb";
+
+message LogoutUserRequest {
+    string refresh_token = 1;
+}
+
+message LogoutUserResponse {
+}

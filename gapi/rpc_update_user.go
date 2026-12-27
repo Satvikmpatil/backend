@@ -2,9 +2,10 @@ package gapi
 
 import (
 	"context"
-	"database/sql"
+	"errors"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgtype"
 	db "github.com/satvikmpatil/simplebank/db/sqlc"
 	"github.com/satvikmpatil/simplebank/pb"
 	"github.com/satvikmpatil/simplebank/util"
@@ -15,12 +16,15 @@ import (
 )
 
 func (server *Server) UpdateUser(ctx context.Context, req *pb.UpdateUserRequest) (*pb.UpdateUserResponse, error) {
-	authPayload, err := server.authorizeUser(ctx)
+	authPayload, err := server.authorizeUser(ctx, []string{util.BankerRole, util.DepositorRole})
 	if err != nil {
+		if errors.Is(err, errPermissionDenied) {
+			return nil, status.Errorf(codes.PermissionDenied, "your role cannot update users")
+		}
 		return nil, unauthenticatedError(err)
 	}
 
-	if authPayload.Username != req.GetUsername() {
+	if authPayload.Role != util.BankerRole && authPayload.Username != req.GetUsername() {
 		return nil, status.Errorf(codes.PermissionDenied, "cannot update other user's info")
 	}
 
@@ -31,12 +35,12 @@ func (server *Server) UpdateUser(ctx context.Context, req *pb.UpdateUserRequest)
 
 	arg := db.UpdateUserParams{
 		Username: req.GetUsername(),
-		FullName: sql.NullString{
+		FullName: pgtype.Text{
 			String: req.GetFullName(),
 			Valid:  req.FullName != nil,
 		},
-		Email: sql.NullString{
-			String: req.GetEmail(),
+		Email: pgtype.Text{
+			String: util.NormalizeEmail(req.GetEmail()),
 			Valid:  req.Email != nil,
 		},
 	}
@@ -44,23 +48,29 @@ func (server *Server) UpdateUser(ctx context.Context, req *pb.UpdateUserRequest)
 	if req.Password != nil {
 		hashedPassword, err := util.HashedPassword(req.GetPassword())
 		if err != nil {
-			return nil, status.Errorf(codes.Internal, "failed to hash password: %s", err)
+			return nil, internalError("failed to hash password", err)
 		}
 
-		arg.HashedPassword = sql.NullString{
+		arg.HashedPassword = pgtype.Text{
 			String: hashedPassword,
 			Valid:  true,
 		}
 
-		arg.PasswordChangedAt =sql.NullTime{
-			Time: time.Now(),
+		arg.PasswordChangedAt = pgtype.Timestamptz{
+			Time:  time.Now(),
 			Valid: true,
 		}
 	}
 
 	user, err := server.store.UpdateUser(ctx, arg)
 	if err != nil {
-		return nil, status.Errorf(codes.Internal, "failed to updste user: %s", err)
+		if errors.Is(err, db.ErrRecordNotFound) {
+			return nil, status.Errorf(codes.NotFound, "user not found")
+		}
+		if db.ErrorCode(err) == db.UniqueViolation {
+			return nil, status.Errorf(codes.AlreadyExists, "email already exists")
+		}
+		return nil, internalError("failed to update user", err)
 	}
 
 	rsp := &pb.UpdateUserResponse{

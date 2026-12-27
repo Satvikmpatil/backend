@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package pb;
+
+option go_package = "github.com/satvikmpatil/simplebank/pb";
+
+message ResendVerifyEmailRequest {
+}
+
+message ResendVerifyEmailResponse {
+    bool is_sent = 1;
+}

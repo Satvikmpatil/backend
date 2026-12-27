@@ -5,6 +5,10 @@ package pb;
 import "rpc_create_user.proto";
 import "rpc_login_user.proto";
 import "rpc_update_user.proto";
+import "rpc_verify_email.proto";
+import "rpc_renew_access_token.proto";
+import "rpc_logout_user.proto";
+import "rpc_resend_verify_email.proto";
 import "google/api/annotations.proto";
 import "protoc-gen-openapiv2/options/annotations.proto";
 
@@ -56,6 +60,53 @@ service Simplebank{
         option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
             description: "Update with user";
             summary: "Update user";
+        };
+    }
+
+    // Verify email address with the code sent by email
+    rpc VerifyEmail (VerifyEmailRequest) returns (VerifyEmailResponse) {
+        option(google.api.http)={
+            get: "/v1/verify_email"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            description: "Verify a user's email address using the email id and secret code";
+            summary: "Verify email";
+        };
+    }
+
+    // Get a new access token with a refresh token from login
+    rpc RenewAccessToken (RenewAccessTokenRequest) returns (RenewAccessTokenResponse) {
+        option(google.api.http)={
+            post: "/v1/renew_access_token"
+            body: "*"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            description: "Exchange a valid, unblocked refresh token for a new access token";
+            summary: "Renew access token";
+        };
+    }
+
+    // Log out: block the session so its refresh token stops working
+    rpc LogoutUser (LogoutUserRequest) returns (LogoutUserResponse) {
+        option(google.api.http)={
+            post: "/v1/logout_user"
+            body: "*"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            description: "Block the session of this refresh token. Access tokens already issued stay valid until they expire (15 minutes by default).";
+            summary: "Logout user";
+        };
+    }
+
+    // Send a new verification email to the logged-in user
+    rpc ResendVerifyEmail (ResendVerifyEmailRequest) returns (ResendVerifyEmailResponse) {
+        option(google.api.http)={
+            post: "/v1/resend_verify_email"
+            body: "*"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            description: "Requires an access token. Sends a fresh verification link if the email is not verified yet; limited to 3 per hour.";
+            summary: "Resend verification email";
         };
     }
 }

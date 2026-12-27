@@ -2,6 +2,7 @@ package gapi
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -14,7 +15,10 @@ const (
 	authorizationBearer = "bearer"
 )
 
-func (server *Server) authorizeUser(ctx context.Context) (*token.Payload, error) {
+// authorizeUser verifies the bearer token and, if accessibleRoles is not empty,
+// that the token's role is one of them. A role that is not allowed returns a
+// PermissionDenied status; every other failure is an Unauthenticated error.
+func (server *Server) authorizeUser(ctx context.Context, accessibleRoles []string) (*token.Payload, error) {
 	md, ok := metadata.FromIncomingContext(ctx)
 	if !ok {
 		return nil, fmt.Errorf("missing metadata")
@@ -42,5 +46,20 @@ func (server *Server) authorizeUser(ctx context.Context) (*token.Payload, error)
 		return nil, fmt.Errorf("invalid access token: %s", err)
 	}
 
+	if len(accessibleRoles) > 0 && !hasPermission(payload.Role, accessibleRoles) {
+		return nil, errPermissionDenied
+	}
+
 	return payload, nil
+}
+
+var errPermissionDenied = errors.New("permission denied")
+
+func hasPermission(userRole string, accessibleRoles []string) bool {
+	for _, role := range accessibleRoles {
+		if userRole == role {
+			return true
+		}
+	}
+	return false
 }

@@ -2,6 +2,10 @@ package gapi
 
 import (
 	"context"
+	"errors"
+	"time"
+
+	"github.com/rs/zerolog/log"
 
 	db "github.com/satvikmpatil/simplebank/db/sqlc"
 	"github.com/satvikmpatil/simplebank/pb"
@@ -13,10 +17,31 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
+const (
+	maxFailedLogins   = 5
+	failedLoginWindow = 15 * time.Minute
+)
+
 func (server *Server) LoginUser(ctx context.Context, req *pb.LoginUserRequest) (*pb.LoginUserResponse, error) {
 	violations := ValidateLoginUserReq(req)
 	if violations != nil {
 		return nil, invalidArgumentError(violations)
+	}
+
+	// Too many failed attempts lock the username for a while, whatever the password.
+	failKey := "login_failed:" + req.GetUsername()
+	blocked, err := server.limiter.Blocked(ctx, failKey, maxFailedLogins)
+	if err != nil {
+		// Redis trouble must not lock everyone out; log it and continue
+		log.Error().Err(err).Msg("rate limiter unavailable")
+	}
+	if blocked {
+		return nil, status.Error(codes.ResourceExhausted, "too many failed login attempts, try again later")
+	}
+	recordFailure := func() {
+		if err := server.limiter.Hit(ctx, failKey, failedLoginWindow); err != nil {
+			log.Error().Err(err).Msg("rate limiter unavailable")
+		}
 	}
 
 	mtdt, err := server.extractMetadata(ctx)
@@ -26,27 +51,40 @@ func (server *Server) LoginUser(ctx context.Context, req *pb.LoginUserRequest) (
 
 	user, err := server.store.GetUser(ctx, req.GetUsername())
 	if err != nil {
-		return nil, status.Errorf(codes.Internal, "failed to hash password: %s", err)
+		if errors.Is(err, db.ErrRecordNotFound) {
+			// same answer and same bcrypt delay as a wrong password, so usernames cannot be probed
+			util.CheckPasswordForMissingUser(req.GetPassword())
+			recordFailure()
+			return nil, status.Errorf(codes.Unauthenticated, "incorrect username or password")
+		}
+		return nil, internalError("failed to find user", err)
 	}
 
 	err = util.CheckPassword(req.Password, user.HashedPassword)
 	if err != nil {
-		return nil, status.Errorf(codes.Internal, "Password is incorrect: %s", err)
+		recordFailure()
+		return nil, status.Errorf(codes.Unauthenticated, "incorrect username or password")
+	}
+
+	if err := server.limiter.Reset(ctx, failKey); err != nil {
+		log.Error().Err(err).Msg("rate limiter unavailable")
 	}
 
 	accessToken, accessPayload, err := server.tokenMaker.CreateToken(
 		user.Username,
+		user.Role,
 		server.config.AccessTokenDuration,
 	)
 	if err != nil {
-		return nil, status.Errorf(codes.Internal, "failed to create access token : %s", err)
+		return nil, internalError("failed to create access token", err)
 	}
 	refreshToken, refreshPayload, err := server.tokenMaker.CreateToken(
 		user.Username,
+		user.Role,
 		server.config.RefreshTokenDuration,
 	)
 	if err != nil {
-		return nil, status.Errorf(codes.Internal, "failed to create refresh token : %s", err)
+		return nil, internalError("failed to create refresh token", err)
 	}
 	session, err := server.store.CreateSession(ctx, db.CreateSessionParams{
 		ID:           refreshPayload.ID,
@@ -58,7 +96,7 @@ func (server *Server) LoginUser(ctx context.Context, req *pb.LoginUserRequest) (
 		ExpiresAt:    refreshPayload.ExpiredAt,
 	})
 	if err != nil {
-		return nil, status.Errorf(codes.Internal, "failed to create session : %s", err)
+		return nil, internalError("failed to create session", err)
 	}
 
 	rsp := &pb.LoginUserResponse{

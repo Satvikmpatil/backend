@@ -1,14 +1,13 @@
 package api
 
 import (
-	"database/sql"
 	"errors"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	"github.com/lib/pq"
 	db "github.com/satvikmpatil/simplebank/db/sqlc"
 	"github.com/satvikmpatil/simplebank/token"
+	"github.com/satvikmpatil/simplebank/util"
 )
 
 type CreateAccountRequest struct {
@@ -30,12 +29,10 @@ func (server *Server) createAccount(ctx *gin.Context) {
 	}
 	account, err := server.store.CreateAccount(ctx, arg)
 	if err != nil {
-		if pqErr, ok := err.(*pq.Error); ok {
-			switch pqErr.Code.Name() {
-			case "foregin_key_violation", "unique_key_violation":
-				ctx.JSON(http.StatusForbidden, errorResponse(err))
-				return
-			}
+		switch db.ErrorCode(err) {
+		case db.ForeignKeyViolation, db.UniqueViolation:
+			ctx.JSON(http.StatusForbidden, errorResponse(err))
+			return
 		}
 		ctx.JSON(http.StatusInternalServerError, errorResponse(err))
 		return
@@ -54,7 +51,7 @@ func (server *Server) getAccount(ctx *gin.Context) {
 		return
 	}
 	account, err := server.store.GetAccount(ctx, req.ID)
-	if err == sql.ErrNoRows {
+	if errors.Is(err, db.ErrRecordNotFound) {
 		ctx.JSON(http.StatusNotFound, errorResponse(err))
 		return
 	}
@@ -83,7 +80,7 @@ func (server *Server) ListAccount(ctx *gin.Context) {
 	}
 	authpayload := ctx.MustGet(authorizationPayloadKey).(*token.Payload)
 	arg := db.ListAccountsParams{
-		Owner: authpayload.Username,
+		Owner:  authpayload.Username,
 		Limit:  req.PageSize,
 		Offset: (req.PageID - 1) * req.PageSize,
 	}
@@ -95,7 +92,15 @@ func (server *Server) ListAccount(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, accounts)
 }
 
+// updateAccount sets a balance directly, so only bankers may use it; customers
+// change balances only through transfers.
 func (server *Server) updateAccount(ctx *gin.Context) {
+	authPayload := ctx.MustGet(authorizationPayloadKey).(*token.Payload)
+	if authPayload.Role != util.BankerRole {
+		ctx.JSON(http.StatusForbidden, errorResponse(errors.New("only bankers can set account balances")))
+		return
+	}
+
 	var uriReq struct {
 		ID int64 `uri:"id" binding:"required,min=1"`
 	}
@@ -105,7 +110,7 @@ func (server *Server) updateAccount(ctx *gin.Context) {
 	}
 
 	var jsonReq struct {
-		Balance int64 `json:"balance" binding:"required"`
+		Balance *int64 `json:"balance" binding:"required,min=0"`
 	}
 	if err := ctx.ShouldBindJSON(&jsonReq); err != nil {
 		ctx.JSON(http.StatusBadRequest, errorResponse(err))
@@ -114,10 +119,14 @@ func (server *Server) updateAccount(ctx *gin.Context) {
 
 	arg := db.UpdateAccountParams{
 		ID:      uriReq.ID,
-		Balance: jsonReq.Balance,
+		Balance: *jsonReq.Balance,
 	}
 	account, err := server.store.UpdateAccount(ctx, arg)
 	if err != nil {
+		if errors.Is(err, db.ErrRecordNotFound) {
+			ctx.JSON(http.StatusNotFound, errorResponse(err))
+			return
+		}
 		ctx.JSON(http.StatusInternalServerError, errorResponse(err))
 		return
 	}
@@ -128,14 +137,40 @@ type DeleteAccountRequest struct {
 	ID int64 `uri:"id" binding:"required,min=1"`
 }
 
+// deleteAccount lets the owner (or a banker) close an empty account.
 func (server *Server) deleteAccount(ctx *gin.Context) {
 	var req DeleteAccountRequest
 	if err := ctx.ShouldBindUri(&req); err != nil {
 		ctx.JSON(http.StatusBadRequest, errorResponse(err))
 		return
 	}
-	err := server.store.DeleteAccount(ctx, req.ID)
+
+	account, err := server.store.GetAccount(ctx, req.ID)
 	if err != nil {
+		if errors.Is(err, db.ErrRecordNotFound) {
+			ctx.JSON(http.StatusNotFound, errorResponse(err))
+			return
+		}
+		ctx.JSON(http.StatusInternalServerError, errorResponse(err))
+		return
+	}
+
+	authPayload := ctx.MustGet(authorizationPayloadKey).(*token.Payload)
+	if account.Owner != authPayload.Username && authPayload.Role != util.BankerRole {
+		ctx.JSON(http.StatusForbidden, errorResponse(errors.New("account doesn't belong to the authenticated user")))
+		return
+	}
+	if account.Balance != 0 {
+		ctx.JSON(http.StatusConflict, errorResponse(errors.New("account balance must be zero before it can be deleted")))
+		return
+	}
+
+	err = server.store.DeleteAccount(ctx, req.ID)
+	if err != nil {
+		if db.ErrorCode(err) == db.ForeignKeyViolation {
+			ctx.JSON(http.StatusConflict, errorResponse(errors.New("account has transaction history and cannot be deleted")))
+			return
+		}
 		ctx.JSON(http.StatusInternalServerError, errorResponse(err))
 		return
 	}

@@ -37,7 +37,7 @@ func addAuthorization(
 	username string,
 	duration time.Duration,
 ) {
-	tokenStr, _, err := tokenMaker.CreateToken(username, duration)
+	tokenStr, _, err := tokenMaker.CreateToken(username, util.DepositorRole, duration)
 	require.NoError(t, err)
 	require.NotEmpty(t, tokenStr)
 

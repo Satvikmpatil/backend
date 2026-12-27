@@ -76,7 +76,8 @@ func HttpLogger(handler http.Handler) http.Handler {
 		logger.
 			Str("protocol", "http").
 			Str("method", req.Method).
-			Str("path", req.RequestURI).
+			// Path only: query strings can hold secrets (the verify-email secret_code)
+			Str("path", req.URL.Path).
 			Int("status_code", rec.StatusCode).
 			Str("status_text", http.StatusText(rec.StatusCode)).
 			Dur("duration", duration).
