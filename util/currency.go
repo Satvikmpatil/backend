@@ -1,16 +1,14 @@
 package util
 
-
-
-const(
+const (
 	USD = "USD"
 	EUR = "EUR"
 	IND = "IND"
 )
 
-func IsSupportedCurrency(currency string)bool{
+func IsSupportedCurrency(currency string) bool {
 	switch currency {
-	case USD, EUR ,IND:
+	case USD, EUR, IND:
 		return true
 	}
 	return false

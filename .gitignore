@@ -36,3 +36,7 @@ Thumbs.db
 # Temporary files
 tmp/
 temp/
+
+# Compiled binary
+/simplebank
+/bank

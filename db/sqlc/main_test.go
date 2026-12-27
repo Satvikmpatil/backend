@@ -1,27 +1,32 @@
 package db
 
 import (
-	"database/sql"
+	"context"
 	"log"
 	"os"
 	"testing"
 
-	_ "github.com/lib/pq"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/satvikmpatil/simplebank/util"
 )
 
+var (
+	testQueries *Queries
+	testStore   Store
+)
 
-
-var testQueries *Queries
-var testDB *sql.DB
-
-func TestMain(m *testing.M){
+func TestMain(m *testing.M) {
 	config, err := util.LoadConfig("../..")
-	testDB, err = sql.Open(config.DBDriver,config.DBSource)
 	if err != nil {
-		log.Fatal("DB error",err)
+		log.Fatal("cannot load config:", err)
 	}
 
-	testQueries = New(testDB)
+	connPool, err := pgxpool.New(context.Background(), config.DBSource)
+	if err != nil {
+		log.Fatal("cannot connect to db:", err)
+	}
+
+	testQueries = New(connPool)
+	testStore = NewStore(connPool)
 	os.Exit(m.Run())
 }
